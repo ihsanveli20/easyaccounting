@@ -58,6 +58,7 @@ const MENU_ICONS: Record<AppMenuId, React.ComponentType<{ className?: string }>>
   summary: FileSpreadsheet,
   details: Layers,
   "current-accounts": Layers,
+  "odoo-aging": FileSpreadsheet,
   calculator: Calculator,
   reconciliation: Scale,
   "invoice-extractor": FileSpreadsheet,

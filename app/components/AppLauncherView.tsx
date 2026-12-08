@@ -64,6 +64,11 @@ const TILE_STYLES: Record<
     iconColor: "text-indigo-700",
     accentDot: "bg-emerald-500",
   },
+  "odoo-aging": {
+    iconBg: "bg-gradient-to-br from-emerald-50 to-rose-100 border-emerald-200/70",
+    iconColor: "text-emerald-700",
+    accentDot: "bg-emerald-500",
+  },
   calculator: {
     iconBg: "bg-gradient-to-br from-slate-100 to-slate-200 border-slate-300/70",
     iconColor: "text-slate-800",

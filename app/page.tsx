@@ -72,6 +72,7 @@ import ProcurementComparisonView from "./components/ProcurementComparisonView";
 import SalesRecordsView from "./components/SalesRecordsView";
 import WebPushControl from "./components/WebPushControl";
 import CurrentAccountsView from "./components/CurrentAccountsView";
+import OdooAgingView from "./components/OdooAgingView";
 import IntegrationsView from "./components/IntegrationsView";
 import GlobalSearchModal from "./components/GlobalSearchModal";
 import AuditLogView from "./components/AuditLogView";
@@ -111,7 +112,7 @@ export default function Home() {
 
   // Navigation Tab: "summary" = Hesap Planı / Bakiye Listesi, "details" = Firma Detay Hareketleri, "calculator" = Ayrıntılı Hesap Makinesi, "reconciliation" = Ekstre & Luca Mutabakat, "invoice-extractor" = Toplu Fatura -> Excel, "quote" = Fiyat Teklifi, "proposal-history" = Teklif Geçmişi, "proposal-comparison" = Teklif Karşılaştırma, "stock-tracking" = Ürün Stok Takibi, "kurban-reporting" = Kurban Raporlama & Takip, "admin-users" = Kullanıcı & Yetki Yönetimi
   const [activeTab, setActiveTab] = useState<
-    "summary" | "details" | "current-accounts" | "calculator" | "reconciliation" | "invoice-extractor" | "invoice-comparison" | "quote" | "proposal-history" | "proposal-comparison" | "received-quotes" | "procurement-comparison" | "sales-records" | "whatsapp-bot" | "stock-tracking" | "kurban-reporting" | "settings" | "integrations" | "audit-logs" | "admin-users"
+    "summary" | "details" | "current-accounts" | "odoo-aging" | "calculator" | "reconciliation" | "invoice-extractor" | "invoice-comparison" | "quote" | "proposal-history" | "proposal-comparison" | "received-quotes" | "procurement-comparison" | "sales-records" | "whatsapp-bot" | "stock-tracking" | "kurban-reporting" | "settings" | "integrations" | "audit-logs" | "admin-users"
   >("summary");
 
   // State for proposal editing when navigating from history to editor
@@ -760,6 +761,17 @@ export default function Home() {
       badge: null,
       badgeStyle: "bg-white/20 text-white",
       tag: "ERP",
+    },
+    {
+      id: "odoo-aging" as const,
+      name: "Odoo Alacak & Borç Yaşlandırma",
+      shortName: "Yaşlandırma",
+      description: "Alacak ve Borç Excel Yükleme & Arama",
+      icon: FileSpreadsheet,
+      activeBg: "bg-emerald-700 text-white shadow-md shadow-emerald-700/25",
+      badge: null,
+      badgeStyle: "bg-white/20 text-white",
+      tag: "ODOO",
     },
     {
       id: "calculator" as const,
@@ -2540,6 +2552,13 @@ export default function Home() {
               {/* ========================================================================= */}
               {activeTab === "current-accounts" && hasMenuAccess("current-accounts") && (
                 <CurrentAccountsView />
+              )}
+
+              {/* ========================================================================= */}
+              {/* TAB 2.6: ODOO AGING (ALACAK & BORÇ YAŞLANDIRMA)                           */}
+              {/* ========================================================================= */}
+              {activeTab === "odoo-aging" && hasMenuAccess("odoo-aging") && (
+                <OdooAgingView />
               )}
 
               {/* ========================================================================= */}

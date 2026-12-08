@@ -141,6 +141,7 @@ export type AppMenuId =
   | "summary"
   | "details"
   | "current-accounts"
+  | "odoo-aging"
   | "calculator"
   | "reconciliation"
   | "invoice-extractor"

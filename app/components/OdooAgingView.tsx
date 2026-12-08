@@ -33,6 +33,7 @@ interface AgingPanelProps {
   title: string;
   subtitle: string;
   dataset: OdooAgingDataset | null;
+  globalSearch: string;
   onUploadDataset: (ds: OdooAgingDataset) => void;
   onClearDataset: () => void;
 }
@@ -42,6 +43,7 @@ function AgingPanel({
   title,
   subtitle,
   dataset,
+  globalSearch,
   onUploadDataset,
   onClearDataset,
 }: AgingPanelProps) {
@@ -89,8 +91,9 @@ function AgingPanel({
 
   const filteredRows = useMemo(() => {
     if (!dataset) return [];
-    const q = normalizeForSearch(searchQuery);
-    const terms = q.split(/\s+/).filter(Boolean);
+    const localTerms = normalizeForSearch(searchQuery).split(/\s+/).filter(Boolean);
+    const globalTerms = normalizeForSearch(globalSearch).split(/\s+/).filter(Boolean);
+    const terms = [...globalTerms, ...localTerms];
 
     const list = dataset.rows.filter((r) => {
       if (terms.length > 0) {
@@ -118,7 +121,7 @@ function AgingPanel({
       sorted.sort((a, b) => a.partnerName.localeCompare(b.partnerName, "tr"));
     }
     return sorted;
-  }, [dataset, searchQuery, filterMode, sortMode]);
+  }, [dataset, searchQuery, globalSearch, filterMode, sortMode]);
 
   const totalPages = Math.max(1, Math.ceil(filteredRows.length / pageSize));
   const safePage = Math.min(page, totalPages);
@@ -294,7 +297,7 @@ function AgingPanel({
               </div>
               <div className="text-sm sm:text-base font-black text-slate-900 mt-0.5 font-mono">
                 {formatCurrency(
-                  searchQuery || filterMode !== "all"
+                  searchQuery || globalSearch || filterMode !== "all"
                     ? filteredStats.atDateSum
                     : dataset.summaryAtDate
                 )}
@@ -304,7 +307,7 @@ function AgingPanel({
               <div className="text-[10px] font-bold uppercase opacity-80">Genel Toplam</div>
               <div className="text-sm sm:text-base font-black mt-0.5 font-mono">
                 {formatCurrency(
-                  searchQuery || filterMode !== "all"
+                  searchQuery || globalSearch || filterMode !== "all"
                     ? filteredStats.totalSum
                     : dataset.summaryTotal
                 )}
@@ -500,6 +503,7 @@ export default function OdooAgingView() {
     }
   });
   const [layoutMode, setLayoutMode] = useState<"split" | "receivable" | "payable">("split");
+  const [globalSearch, setGlobalSearch] = useState("");
 
   const saveReceivable = (ds: OdooAgingDataset | null) => {
     setReceivable(ds);
@@ -573,6 +577,30 @@ export default function OdooAgingView() {
             Borç Yaşlandırma
           </button>
         </div>
+
+        {/* Global Search Bar (searches both Alacak & Borç simultaneously) */}
+        <div className="w-full pt-2 border-t border-slate-100">
+          <div className="relative">
+            <Search className="w-4 h-4 text-indigo-500 absolute left-3.5 top-1/2 -translate-y-1/2" />
+            <input
+              type="text"
+              value={globalSearch}
+              onChange={(e) => setGlobalSearch(e.target.value)}
+              placeholder="Ortak Arama: Hem Alacak hem Borç Yaşlandırma bölümünde aynı anda cari / firma ara..."
+              className="w-full pl-10 pr-9 py-2.5 rounded-2xl border border-indigo-200 bg-indigo-50/40 focus:bg-white text-xs sm:text-sm font-medium text-slate-900 focus:outline-none focus:ring-2 focus:ring-indigo-300"
+            />
+            {globalSearch && (
+              <button
+                type="button"
+                onClick={() => setGlobalSearch("")}
+                className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-700"
+                title="Ortak aramayı temizle"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            )}
+          </div>
+        </div>
       </div>
 
       {/* Combined Summary Strip (when at least one Excel is loaded) */}
@@ -617,6 +645,7 @@ export default function OdooAgingView() {
             title="Alacak Yaşlandırma"
             subtitle="Müşteri alacak yaşlandırma Excel'i yükleyin ve arayın"
             dataset={receivable}
+            globalSearch={globalSearch}
             onUploadDataset={(ds) => saveReceivable(ds)}
             onClearDataset={() => saveReceivable(null)}
           />
@@ -628,6 +657,7 @@ export default function OdooAgingView() {
             title="Borç Yaşlandırma"
             subtitle="Tedarikçi borç yaşlandırma Excel'i yükleyin ve arayın"
             dataset={payable}
+            globalSearch={globalSearch}
             onUploadDataset={(ds) => savePayable(ds)}
             onClearDataset={() => savePayable(null)}
           />

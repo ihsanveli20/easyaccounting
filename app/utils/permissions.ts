@@ -37,6 +37,13 @@ export const SYSTEM_MENUS: MenuItemDefinition[] = [
     category: "accounting",
   },
   {
+    id: "db-security-lab",
+    name: "Veritabanı Güvenliği ve Gizliliği",
+    shortName: "Güvenlik Lab",
+    description: "PostgreSQL RLS performans deneyleri, k-Anonymity ve akademik rapor",
+    category: "admin",
+  },
+  {
     id: "calculator",
     name: "Ayrıntılı Hesap Makinesi",
     shortName: "Hesap Makinesi",
@@ -179,6 +186,7 @@ export const DEFAULT_ROLE_PERMISSIONS: RoleMenuPermissions = {
     "settings",
     "integrations",
     "audit-logs",
+    "db-security-lab",
     "admin-users",
   ],
   sales: [

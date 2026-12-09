@@ -73,6 +73,7 @@ import SalesRecordsView from "./components/SalesRecordsView";
 import WebPushControl from "./components/WebPushControl";
 import CurrentAccountsView from "./components/CurrentAccountsView";
 import OdooAgingView from "./components/OdooAgingView";
+import DbSecurityLabView from "./components/DbSecurityLabView";
 import IntegrationsView from "./components/IntegrationsView";
 import GlobalSearchModal from "./components/GlobalSearchModal";
 import AuditLogView from "./components/AuditLogView";
@@ -112,7 +113,7 @@ export default function Home() {
 
   // Navigation Tab: "summary" = Hesap Planı / Bakiye Listesi, "details" = Firma Detay Hareketleri, "calculator" = Ayrıntılı Hesap Makinesi, "reconciliation" = Ekstre & Luca Mutabakat, "invoice-extractor" = Toplu Fatura -> Excel, "quote" = Fiyat Teklifi, "proposal-history" = Teklif Geçmişi, "proposal-comparison" = Teklif Karşılaştırma, "stock-tracking" = Ürün Stok Takibi, "kurban-reporting" = Kurban Raporlama & Takip, "admin-users" = Kullanıcı & Yetki Yönetimi
   const [activeTab, setActiveTab] = useState<
-    "summary" | "details" | "current-accounts" | "odoo-aging" | "calculator" | "reconciliation" | "invoice-extractor" | "invoice-comparison" | "quote" | "proposal-history" | "proposal-comparison" | "received-quotes" | "procurement-comparison" | "sales-records" | "whatsapp-bot" | "stock-tracking" | "kurban-reporting" | "settings" | "integrations" | "audit-logs" | "admin-users"
+    "summary" | "details" | "current-accounts" | "odoo-aging" | "db-security-lab" | "calculator" | "reconciliation" | "invoice-extractor" | "invoice-comparison" | "quote" | "proposal-history" | "proposal-comparison" | "received-quotes" | "procurement-comparison" | "sales-records" | "whatsapp-bot" | "stock-tracking" | "kurban-reporting" | "settings" | "integrations" | "audit-logs" | "admin-users"
   >("summary");
 
   // State for proposal editing when navigating from history to editor
@@ -772,6 +773,17 @@ export default function Home() {
       badge: null,
       badgeStyle: "bg-white/20 text-white",
       tag: "ODOO",
+    },
+    {
+      id: "db-security-lab" as const,
+      name: "Veritabanı Güvenliği ve Gizliliği",
+      shortName: "Güvenlik Lab",
+      description: "RLS Performans Deneyi & k-Anonymity",
+      icon: ShieldCheck,
+      activeBg: "bg-indigo-700 text-white shadow-md shadow-indigo-700/25",
+      badge: null,
+      badgeStyle: "bg-white/20 text-white",
+      tag: "LAB",
     },
     {
       id: "calculator" as const,
@@ -2559,6 +2571,13 @@ export default function Home() {
               {/* ========================================================================= */}
               {activeTab === "odoo-aging" && hasMenuAccess("odoo-aging") && (
                 <OdooAgingView />
+              )}
+
+              {/* ========================================================================= */}
+              {/* TAB 2.7: DATABASE SECURITY & PRIVACY LAB                                  */}
+              {/* ========================================================================= */}
+              {activeTab === "db-security-lab" && hasMenuAccess("db-security-lab") && (
+                <DbSecurityLabView />
               )}
 
               {/* ========================================================================= */}

@@ -158,6 +158,7 @@ export type AppMenuId =
   | "settings"
   | "integrations"
   | "audit-logs"
+  | "db-security-lab"
   | "admin-users";
 
 export * from "./kurban";

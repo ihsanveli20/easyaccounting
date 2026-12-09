@@ -69,6 +69,11 @@ const TILE_STYLES: Record<
     iconColor: "text-emerald-700",
     accentDot: "bg-emerald-500",
   },
+  "db-security-lab": {
+    iconBg: "bg-gradient-to-br from-indigo-50 to-violet-100 border-indigo-200/70",
+    iconColor: "text-indigo-700",
+    accentDot: "bg-indigo-600",
+  },
   calculator: {
     iconBg: "bg-gradient-to-br from-slate-100 to-slate-200 border-slate-300/70",
     iconColor: "text-slate-800",

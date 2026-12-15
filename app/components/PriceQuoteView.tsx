@@ -409,7 +409,38 @@ export default function PriceQuoteView({
   // Additional settings
   const vatNote = FIXED_VAT_NOTE;
   const [noteItems, setNoteItems] = useState<string[]>([...DEFAULT_NOTE_ITEMS]);
+  const [noteStyles, setNoteStyles] = useState<
+    Array<{ bold?: boolean; size?: "xs" | "sm" | "base" | "lg" }>
+  >([]);
   const notes = useMemo(() => formatItemsToNumberedNotes(noteItems), [noteItems]);
+
+  const NOTE_SIZE_PX: Record<"xs" | "sm" | "base" | "lg", string> = {
+    xs: "10px",
+    sm: "11px",
+    base: "13px",
+    lg: "15px",
+  };
+
+  const getNoteStyle = (idx: number) => ({
+    bold: Boolean(noteStyles[idx]?.bold),
+    size: (noteStyles[idx]?.size || "sm") as "xs" | "sm" | "base" | "lg",
+  });
+
+  const handleToggleNoteBold = (index: number) => {
+    setNoteStyles((prev) => {
+      const next = [...prev];
+      next[index] = { ...next[index], bold: !next[index]?.bold };
+      return next;
+    });
+  };
+
+  const handleChangeNoteSize = (index: number, size: "xs" | "sm" | "base" | "lg") => {
+    setNoteStyles((prev) => {
+      const next = [...prev];
+      next[index] = { ...next[index], size };
+      return next;
+    });
+  };
 
   const handleUpdateNoteItem = (index: number, value: string) => {
     setNoteItems((prev) => {
@@ -429,12 +460,27 @@ export default function PriceQuoteView({
       }
       return updated;
     });
+    setNoteStyles((prev) => {
+      const updated = [...prev];
+      if (afterIndex !== undefined && afterIndex >= 0 && afterIndex < updated.length) {
+        updated.splice(afterIndex + 1, 0, {});
+      } else {
+        updated.push({});
+      }
+      return updated;
+    });
   };
 
   const handleRemoveNoteItem = (index: number) => {
     setNoteItems((prev) => {
       if (prev.length <= 1) {
         return [""];
+      }
+      return prev.filter((_, i) => i !== index);
+    });
+    setNoteStyles((prev) => {
+      if (prev.length <= 1) {
+        return [{}];
       }
       return prev.filter((_, i) => i !== index);
     });
@@ -549,6 +595,11 @@ export default function PriceQuoteView({
       }
       if (editingProposal.metadata?.notes !== undefined) {
         setNoteItems(parseNotesToItems(editingProposal.metadata.notes));
+      }
+      if (Array.isArray(editingProposal.metadata?.noteStyles)) {
+        setNoteStyles(editingProposal.metadata.noteStyles);
+      } else {
+        setNoteStyles([]);
       }
       if (editingProposal.metadata?.preparedBy !== undefined) {
         setPreparedBy(editingProposal.metadata.preparedBy);
@@ -778,6 +829,9 @@ export default function PriceQuoteView({
         } else if (parsed.notes) {
           setNoteItems(parseNotesToItems(parsed.notes));
         }
+        if (Array.isArray(parsed.noteStyles)) {
+          setNoteStyles(parsed.noteStyles);
+        }
         if (parsed.preparedBy) setPreparedBy(parsed.preparedBy);
         if (parsed.vatRate !== undefined) setVatRate(parsed.vatRate);
         if (parsed.showVat !== undefined) setShowVat(Boolean(parsed.showVat));
@@ -822,6 +876,7 @@ export default function PriceQuoteView({
         formTitle,
         notes,
         noteItems,
+        noteStyles,
         preparedBy,
         vatRate,
         showVat,
@@ -831,7 +886,7 @@ export default function PriceQuoteView({
     } catch {
       // ignore
     }
-  }, [rows, quoteDate, vatNote, customerName, formTitle, notes, noteItems, preparedBy, vatRate, showVat, companyInfo]);
+  }, [rows, quoteDate, vatNote, customerName, formTitle, notes, noteItems, noteStyles, preparedBy, vatRate, showVat, companyInfo]);
 
   const showToast = (msg: string) => {
     setToastMsg(msg);
@@ -1077,6 +1132,7 @@ export default function PriceQuoteView({
 
       const metadata = {
         notes,
+        noteStyles,
         vatRate,
         showVat,
         vatNote,
@@ -2305,59 +2361,104 @@ export default function PriceQuoteView({
 
                     {/* Interactive numbered items list (Screen) */}
                     <div className="flex flex-col gap-1 print:hidden">
-                      {noteItems.map((itemText, nIdx) => (
-                        <div
-                          key={nIdx}
-                          className="flex items-center gap-1.5 group/note"
-                        >
-                          <span className="font-bold text-slate-700 text-[11px] w-4 text-right shrink-0 select-none">
-                            {nIdx + 1}.
-                          </span>
-                          <input
-                            type="text"
-                            value={itemText}
-                            onChange={(e) =>
-                              handleUpdateNoteItem(nIdx, e.target.value)
-                            }
-                            onKeyDown={(e) => {
-                              if (e.key === "Enter") {
-                                e.preventDefault();
-                                handleAddNoteItem(nIdx);
-                              } else if (
-                                e.key === "Backspace" &&
-                                itemText === "" &&
-                                noteItems.length > 1
-                              ) {
-                                e.preventDefault();
-                                handleRemoveNoteItem(nIdx);
-                              }
-                            }}
-                            placeholder={`${nIdx + 1}. madde açıklamasını yazın...`}
-                            className="flex-1 bg-white/70 focus:bg-white border border-transparent hover:border-slate-200 focus:border-blue-400 rounded px-1.5 py-0.5 focus:outline-none text-[11px] text-slate-700 leading-snug font-sans transition-colors"
-                          />
-                          <button
-                            type="button"
-                            onClick={() => handleRemoveNoteItem(nIdx)}
-                            className="p-0.5 text-slate-300 hover:text-rose-600 rounded hover:bg-rose-50 opacity-0 group-hover/note:opacity-100 focus:opacity-100 transition-opacity shrink-0"
-                            title="Maddeyi sil"
+                      {noteItems.map((itemText, nIdx) => {
+                        const st = getNoteStyle(nIdx);
+                        return (
+                          <div
+                            key={nIdx}
+                            className="flex items-center gap-1.5 group/note"
                           >
-                            <Trash2 className="w-3 h-3" />
-                          </button>
-                        </div>
-                      ))}
+                            <span className="font-bold text-slate-700 text-[11px] w-4 text-right shrink-0 select-none">
+                              {nIdx + 1}.
+                            </span>
+                            <input
+                              type="text"
+                              value={itemText}
+                              onChange={(e) =>
+                                handleUpdateNoteItem(nIdx, e.target.value)
+                              }
+                              onKeyDown={(e) => {
+                                if (e.key === "Enter") {
+                                  e.preventDefault();
+                                  handleAddNoteItem(nIdx);
+                                } else if (
+                                  e.key === "Backspace" &&
+                                  itemText === "" &&
+                                  noteItems.length > 1
+                                ) {
+                                  e.preventDefault();
+                                  handleRemoveNoteItem(nIdx);
+                                }
+                              }}
+                              style={{
+                                fontWeight: st.bold ? 700 : 400,
+                                fontSize: NOTE_SIZE_PX[st.size],
+                              }}
+                              placeholder={`${nIdx + 1}. madde açıklamasını yazın...`}
+                              className="flex-1 bg-white/70 focus:bg-white border border-transparent hover:border-slate-200 focus:border-blue-400 rounded px-1.5 py-0.5 focus:outline-none text-slate-700 leading-snug font-sans transition-colors"
+                            />
+                            <button
+                              type="button"
+                              onClick={() => handleToggleNoteBold(nIdx)}
+                              className={`px-1.5 py-0.5 rounded text-[10px] font-black border transition-colors shrink-0 ${
+                                st.bold
+                                  ? "bg-slate-900 text-white border-slate-900"
+                                  : "bg-slate-100 text-slate-500 border-slate-200 hover:bg-slate-200"
+                              }`}
+                              title="Kalın punto (Bold)"
+                            >
+                              K
+                            </button>
+                            <select
+                              value={st.size}
+                              onChange={(e) =>
+                                handleChangeNoteSize(
+                                  nIdx,
+                                  e.target.value as "xs" | "sm" | "base" | "lg"
+                                )
+                              }
+                              className="px-1 py-0.5 rounded border border-slate-200 bg-slate-50 text-[10px] font-semibold text-slate-700 shrink-0 cursor-pointer"
+                              title="Yazı boyutu"
+                            >
+                              <option value="xs">10px</option>
+                              <option value="sm">11px</option>
+                              <option value="base">13px</option>
+                              <option value="lg">15px</option>
+                            </select>
+                            <button
+                              type="button"
+                              onClick={() => handleRemoveNoteItem(nIdx)}
+                              className="p-0.5 text-slate-300 hover:text-rose-600 rounded hover:bg-rose-50 opacity-0 group-hover/note:opacity-100 focus:opacity-100 transition-opacity shrink-0"
+                              title="Maddeyi sil"
+                            >
+                              <Trash2 className="w-3 h-3" />
+                            </button>
+                          </div>
+                        );
+                      })}
                     </div>
 
                     {/* Numbered items list (Print / PDF) */}
-                    <div className="hidden print:flex flex-col gap-0.5 text-[11px] text-slate-700 leading-tight">
+                    <div className="hidden print:flex flex-col gap-0.5 text-slate-800 leading-tight">
                       {noteItems
-                        .map((item) => item.trim())
-                        .filter((item) => item.length > 0)
-                        .map((item, nIdx) => (
-                          <div key={nIdx} className="flex items-start gap-1">
-                            <span className="font-semibold text-slate-800 shrink-0">
+                        .map((item, origIdx) => ({
+                          text: item.trim(),
+                          style: getNoteStyle(origIdx),
+                        }))
+                        .filter((entry) => entry.text.length > 0)
+                        .map((entry, nIdx) => (
+                          <div
+                            key={nIdx}
+                            className="flex items-start gap-1"
+                            style={{
+                              fontWeight: entry.style.bold ? 700 : 400,
+                              fontSize: NOTE_SIZE_PX[entry.style.size],
+                            }}
+                          >
+                            <span className="font-semibold text-slate-900 shrink-0">
                               {nIdx + 1}.
                             </span>
-                            <span>{item}</span>
+                            <span>{entry.text}</span>
                           </div>
                         ))}
                     </div>

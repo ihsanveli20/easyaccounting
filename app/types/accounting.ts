@@ -100,6 +100,7 @@ export interface SavedProposal {
   items?: SavedProposalItem[];
   metadata?: {
     notes?: string;
+    noteStyles?: Array<{ bold?: boolean; size?: "xs" | "sm" | "base" | "lg" }>;
     vatRate?: number;
     showVat?: boolean;
     vatNote?: string;
